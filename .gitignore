@@ -1,0 +1,8 @@
+# Foto hasil upload saat pengujian
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# File sementara
+info.php
+*.log
+.vscode/
