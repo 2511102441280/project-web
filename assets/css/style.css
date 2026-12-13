@@ -1,0 +1,46 @@
+:root {
+    --utama: #2563eb;
+    --gelap: #1e293b;
+    --abu: #64748b;
+    --latar: #f1f5f9;
+    --putih: #ffffff;
+    --garis: #e2e8f0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--latar);
+    color: var(--gelap);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a { color: var(--utama); text-decoration: none; }
+
+/* Header: Flexbox */
+.topbar {
+    background: var(--gelap);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.brand { color: var(--putih); font-weight: bold; font-size: 1.2rem; }
+.topbar nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.topbar nav a { color: #cbd5e1; }
+.topbar nav a:hover { color: var(--putih); }
+
+/* Konten dan footer */
+.container { width: 100%; max-width: 1000px; margin: 24px auto; padding: 0 16px; flex: 1; }
+.footer { text-align: center; padding: 16px; color: var(--abu); font-size: .85rem; }
+
+/* Responsif */
+@media (max-width: 700px) {
+    .topbar { flex-direction: column; align-items: flex-start; }
+}
