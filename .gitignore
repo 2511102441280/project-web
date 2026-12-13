@@ -1,6 +1,7 @@
 # Foto hasil upload saat pengujian
 assets/uploads/*
 !assets/uploads/.gitkeep
+!assets/uploads/.htaccess
 
 # File sementara
 info.php

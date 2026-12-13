@@ -4,7 +4,7 @@ require '../includes/cek_login.php';
 
 $id = (int)($_GET['id'] ?? 0);
 
-$st = $pdo->prepare('SELECT kategori_id, nama, stok, satuan, harga FROM barang WHERE id = ?');
+$st = $pdo->prepare('SELECT kategori_id, nama, stok, satuan, harga, foto FROM barang WHERE id = ?');
 $st->execute([$id]);
 $data = $st->fetch();
 
@@ -13,6 +13,8 @@ if (!$data) {
     header('Location: dashboard.php');
     exit;
 }
+
+$foto_lama = $data['foto'];
 
 $kategori = $pdo->query('SELECT id, nama FROM kategori ORDER BY nama')->fetchAll();
 $errors   = [];
@@ -26,7 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'harga'       => trim($_POST['harga'] ?? ''),
     ];
 
-    // Validasi: sama dengan tambah.php
     $st = $pdo->prepare('SELECT id FROM kategori WHERE id = ?');
     $st->execute([$data['kategori_id']]);
     if (!$st->fetch()) {
@@ -48,11 +49,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Satuan wajib diisi (maksimal 20 karakter).';
     }
 
+    $ada_foto = ($_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+    if ($ada_foto) {
+        $err_foto = validasi_foto($_FILES['foto']);
+        if ($err_foto) {
+            $errors[] = $err_foto;
+        }
+    }
+
+    $nama_foto = $foto_lama;
+    if (!$errors && $ada_foto) {
+        $baru = simpan_foto($_FILES['foto']);
+        if ($baru === false) {
+            $errors[] = 'Gagal menyimpan foto. Periksa izin folder assets/uploads.';
+        } else {
+            $nama_foto = $baru;
+        }
+    }
+
     if (!$errors) {
         $st = $pdo->prepare(
-            'UPDATE barang SET kategori_id = ?, nama = ?, stok = ?, satuan = ?, harga = ? WHERE id = ?'
+            'UPDATE barang SET kategori_id = ?, nama = ?, stok = ?, satuan = ?, harga = ?, foto = ? WHERE id = ?'
         );
-        $st->execute([$data['kategori_id'], $data['nama'], $stok, $data['satuan'], $harga, $id]);
+        $st->execute([$data['kategori_id'], $data['nama'], $stok, $data['satuan'], $harga, $nama_foto, $id]);
+
+        if ($ada_foto) {
+            hapus_foto($foto_lama);
+        }
+
         flash_set('Barang berhasil diperbarui.');
         header('Location: dashboard.php');
         exit;

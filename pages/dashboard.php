@@ -16,7 +16,7 @@ $kat = (int)($_GET['kategori'] ?? 0);
 $daftar_kategori = $pdo->query('SELECT id, nama FROM kategori ORDER BY nama')->fetchAll();
 
 // Susun query secara kondisional
-$sql = 'SELECT b.id, b.nama, b.stok, b.satuan, b.harga, k.nama AS kategori
+$sql = 'SELECT b.id, b.nama, b.stok, b.satuan, b.harga, b.foto, k.nama AS kategori
         FROM barang b
         JOIN kategori k ON k.id = b.kategori_id
         WHERE 1 = 1';
@@ -93,20 +93,28 @@ include '../includes/header.php';
     <table>
         <thead>
             <tr>
-                <th>No</th><th>Nama</th><th>Kategori</th><th>Stok</th>
+                <th>No</th><th>Foto</th><th>Nama</th><th>Kategori</th><th>Stok</th>
                 <th>Harga</th><th>Status</th><th>Aksi</th>
             </tr>
         </thead>
         <tbody>
         <?php if (!$barang): ?>
-             <tr><td colspan="7" class="kosong">
+            <tr><td colspan="8" class="kosong">
                 <?= $sedang_filter ? 'Data tidak ditemukan.' : 'Belum ada data barang.' ?>
             </td></tr>
-            <?php endif; ?>
+        <?php endif; ?>
         <?php foreach ($barang as $i => $b): ?>
             <?php [$label, $kelas] = status_stok($b['stok']); ?>
             <tr>
                 <td><?= $i + 1 ?></td>
+                <td>
+                    <?php if ($b['foto']): ?>
+                        <img class="thumb" src="../assets/uploads/<?= e($b['foto']) ?>"
+                             alt="<?= e($b['nama']) ?>">
+                    <?php else: ?>
+                        -
+                    <?php endif; ?>
+                </td>
                 <td><?= e($b['nama']) ?></td>
                 <td><?= e($b['kategori']) ?></td>
                 <td><?= (int)$b['stok'] ?> <?= e($b['satuan']) ?></td>

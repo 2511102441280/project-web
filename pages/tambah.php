@@ -4,7 +4,8 @@ require '../includes/cek_login.php';
 
 $kategori = $pdo->query('SELECT id, nama FROM kategori ORDER BY nama')->fetchAll();
 
-$errors = [];
+$errors    = [];
+$foto_lama = null;   // BARU: dibutuhkan form_barang.php (tidak ada foto saat tambah)
 $data = ['kategori_id' => '', 'nama' => '', 'stok' => '0', 'satuan' => 'pcs', 'harga' => '0'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -38,11 +39,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Satuan wajib diisi (maksimal 20 karakter).';
     }
 
+    // BARU: validasi foto (opsional)
+    $ada_foto = ($_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+    if ($ada_foto) {
+        $err_foto = validasi_foto($_FILES['foto']);
+        if ($err_foto) {
+            $errors[] = $err_foto;
+        }
+    }
+
+    // BARU: pindahkan file hanya jika semua validasi lolos
+    $nama_foto = null;
+    if (!$errors && $ada_foto) {
+        $nama_foto = simpan_foto($_FILES['foto']);
+        if ($nama_foto === false) {
+            $errors[] = 'Gagal menyimpan foto. Periksa izin folder assets/uploads.';
+        }
+    }
+
+    // BERUBAH: INSERT sekarang menyertakan kolom foto
     if (!$errors) {
         $st = $pdo->prepare(
-            'INSERT INTO barang (kategori_id, nama, stok, satuan, harga) VALUES (?, ?, ?, ?, ?)'
+            'INSERT INTO barang (kategori_id, nama, stok, satuan, harga, foto) VALUES (?, ?, ?, ?, ?, ?)'
         );
-        $st->execute([$data['kategori_id'], $data['nama'], $stok, $data['satuan'], $harga]);
+        $st->execute([$data['kategori_id'], $data['nama'], $stok, $data['satuan'], $harga, $nama_foto]);
         flash_set('Barang berhasil ditambahkan.');
         header('Location: dashboard.php');
         exit;
