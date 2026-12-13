@@ -8,12 +8,36 @@ $total_kategori = $pdo->query('SELECT COUNT(*) FROM kategori')->fetchColumn();
 $stok_habis     = $pdo->query('SELECT COUNT(*) FROM barang WHERE stok = 0')->fetchColumn();
 
 // Daftar barang + nama kategori lewat JOIN
-$barang = $pdo->query(
-    'SELECT b.id, b.nama, b.stok, b.satuan, b.harga, k.nama AS kategori
-     FROM barang b
-     JOIN kategori k ON k.id = b.kategori_id
-     ORDER BY b.id DESC'
-)->fetchAll();
+// Ambil input pencarian dan filter dari URL
+$q   = trim($_GET['q'] ?? '');
+$kat = (int)($_GET['kategori'] ?? 0);
+
+// Daftar kategori untuk dropdown filter
+$daftar_kategori = $pdo->query('SELECT id, nama FROM kategori ORDER BY nama')->fetchAll();
+
+// Susun query secara kondisional
+$sql = 'SELECT b.id, b.nama, b.stok, b.satuan, b.harga, k.nama AS kategori
+        FROM barang b
+        JOIN kategori k ON k.id = b.kategori_id
+        WHERE 1 = 1';
+$params = [];
+
+if ($q !== '') {
+    $sql .= ' AND b.nama LIKE ?';
+    $params[] = '%' . $q . '%';
+}
+if ($kat > 0) {
+    $sql .= ' AND b.kategori_id = ?';
+    $params[] = $kat;
+}
+
+$sql .= ' ORDER BY b.id DESC';
+
+$st = $pdo->prepare($sql);
+$st->execute($params);
+$barang = $st->fetchAll();
+
+$sedang_filter = ($q !== '' || $kat > 0);
 
 $root  = '../';
 $judul = 'Data Barang';
@@ -42,6 +66,29 @@ include '../includes/header.php';
     </div>
 </section>
 
+<form method="get" class="filter">
+    <input type="search" name="q" placeholder="Cari nama barang..." value="<?= e($q) ?>">
+    <select name="kategori">
+        <option value="0">Semua kategori</option>
+        <?php foreach ($daftar_kategori as $k): ?>
+            <option value="<?= (int)$k['id'] ?>" <?= $kat === (int)$k['id'] ? 'selected' : '' ?>>
+                <?= e($k['nama']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+    <button type="submit" class="btn">Cari</button>
+    <?php if ($sedang_filter): ?>
+        <a class="btn btn-abu" href="dashboard.php">Reset</a>
+    <?php endif; ?>
+</form>
+
+<?php if ($sedang_filter): ?>
+    <p style="margin-bottom:12px; color:var(--abu)">
+        Menampilkan <?= count($barang) ?> hasil
+        <?php if ($q !== ''): ?> untuk kata kunci "<?= e($q) ?>"<?php endif; ?>.
+    </p>
+<?php endif; ?>
+
 <section class="tabel-wrap">
     <table>
         <thead>
@@ -52,8 +99,10 @@ include '../includes/header.php';
         </thead>
         <tbody>
         <?php if (!$barang): ?>
-            <tr><td colspan="7" class="kosong">Belum ada data barang.</td></tr>
-        <?php endif; ?>
+             <tr><td colspan="7" class="kosong">
+                <?= $sedang_filter ? 'Data tidak ditemukan.' : 'Belum ada data barang.' ?>
+            </td></tr>
+            <?php endif; ?>
         <?php foreach ($barang as $i => $b): ?>
             <?php [$label, $kelas] = status_stok($b['stok']); ?>
             <tr>
