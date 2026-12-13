@@ -13,7 +13,8 @@
     <nav>
         <?php if (isset($_SESSION['user'])): ?>
             <a href="<?= $root ?>pages/dashboard.php">Barang</a>
-            <a href="<?= $root ?>auth/logout.php">Keluar</a>
+             <a href="<?= $root ?>pages/kategori.php">Kategori</a>
+             <a href="<?= $root ?>auth/logout.php">Keluar</a>
         <?php else: ?>
             <a href="<?= $root ?>auth/login.php">Masuk</a>
             <a href="<?= $root ?>auth/register.php">Daftar</a>

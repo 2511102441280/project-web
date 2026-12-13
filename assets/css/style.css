@@ -78,3 +78,40 @@ a { color: var(--utama); text-decoration: none; }
 .alert-error { background: #fee2e2; color: #991b1b; }
 .alert-sukses { background: #dcfce7; color: #166534; }
 .alert ul { margin-left: 18px; }
+
+/* Toolbar dan tombol */
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.btn-kecil { padding: 6px 10px; font-size: .85rem; }
+.btn-abu { background: var(--abu); }
+.btn-merah { background: #dc2626; }
+form.inline { display: inline; }
+.aksi { display: flex; gap: 6px; }
+
+/* Tabel */
+.tabel-wrap { overflow-x: auto; background: var(--putih); border: 1px solid var(--garis); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--garis); white-space: nowrap; }
+th { background: #f8fafc; font-size: .85rem; }
+tr:last-child td { border-bottom: 0; }
+.kosong { padding: 24px; text-align: center; color: var(--abu); }
+
+/* Status stok */
+.badge { padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: bold; }
+.badge-ok { background: #dcfce7; color: #166534; }
+.badge-warn { background: #fef3c7; color: #92400e; }
+.badge-habis { background: #fee2e2; color: #991b1b; }
+
+/* Kartu ringkasan: Grid */
+.ringkasan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.ringkasan .kotak { background: var(--putih); border: 1px solid var(--garis); border-radius: 8px; padding: 16px; }
+.ringkasan .angka { font-size: 1.8rem; font-weight: bold; }
+.ringkasan .label { color: var(--abu); font-size: .85rem; }
+
+/* Select di form */
+.form-grup select { padding: 10px; border: 1px solid var(--garis); border-radius: 6px; font-size: 1rem; background: var(--putih); }
+.kartu-lebar { max-width: 560px; }
+.form-aksi { display: flex; gap: 8px; }
+
+@media (max-width: 700px) {
+    .ringkasan { grid-template-columns: 1fr; }
+}
