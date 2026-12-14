@@ -12,7 +12,8 @@
     <a class="brand" href="<?= $root ?>index.php">InventarisKu</a>
     <nav>
         <?php if (isset($_SESSION['user'])): ?>
-            <a href="<?= $root ?>pages/dashboard.php">Barang</a>
+             <a href="<?= $root ?>pages/dashboard.php">Barang</a>
+             <a href="<?= $root ?>pages/stok.php">Stok</a>
              <a href="<?= $root ?>pages/kategori.php">Kategori</a>
              <a href="<?= $root ?>auth/logout.php">Keluar</a>
         <?php else: ?>

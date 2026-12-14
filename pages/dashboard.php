@@ -122,6 +122,7 @@ include '../includes/header.php';
                 <td><span class="badge badge-<?= $kelas ?>"><?= $label ?></span></td>
                 <td>
                     <div class="aksi">
+                        <a class="btn btn-kecil" href="stok.php?barang=<?= (int)$b['id'] ?>">Stok</a>
                         <a class="btn btn-kecil btn-abu" href="edit.php?id=<?= (int)$b['id'] ?>">Edit</a>
                         <form method="post" action="hapus.php" class="inline"
                               onsubmit="return confirm('Hapus barang ini?');">
