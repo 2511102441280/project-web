@@ -1,4 +1,8 @@
 <?php
+session_set_cookie_params([
+    'httponly' => true,    // cookie tidak bisa dibaca JavaScript
+    'samesite' => 'Lax',   // cookie tidak dikirim pada form POST dari situs lain
+]);
 session_start();
 
 $host = 'localhost';

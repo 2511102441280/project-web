@@ -1,8 +1,14 @@
 <?php
 require '../config/koneksi.php';
 
-$_SESSION = [];          // kosongkan data session
-session_destroy();       // hapus session di server
+$_SESSION = [];
 
+// Hapus cookie session di browser
+if (ini_get('session.use_cookies')) {
+    $p = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+}
+
+session_destroy();
 header('Location: login.php');
 exit;
